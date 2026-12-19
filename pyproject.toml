@@ -1,0 +1,19 @@
+[project]
+name = "mf-analyzer"
+version = "0.1.0"
+description = "Local mutual-fund portfolio analyzer (Indian market)"
+requires-python = ">=3.13,<3.14"  # tested on 3.13.5; requirements.txt pins are for 3.13
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = [".venv"]
+
+[tool.ruff.lint.per-file-ignores]
+# Streamlit page files are named by their menu order ("1_Overview.py"); they are scripts.
+"app/Home.py" = ["N999"]
+"app/pages/*.py" = ["N999"]

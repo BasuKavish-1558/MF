@@ -1,0 +1,27 @@
+# Python / tooling
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Secrets
+.env
+.env.*
+
+# Local data (never commit the real workbook, the NAV cache, overrides or exports)
+data/*
+!data/.gitkeep
+*.db
+*.sqlite
+
+# Spreadsheets and export files. The tests generate their synthetic workbooks into a
+# temporary folder, so no fixture file of these types is ever committed.
+*.xlsx
+*.xls
+*.csv
+*.pdf
+*.png

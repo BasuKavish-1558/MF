@@ -1,0 +1,8 @@
+# Tests, coverage and lint, on top of the runtime packages (exact versions, Python 3.13).
+# pip install -r requirements-dev.txt
+-r requirements.txt
+
+pytest==9.2.0
+pytest-cov==7.1.0
+ruff==0.17.7
+pypdf==7.4.0      # the export tests read the PDFs back

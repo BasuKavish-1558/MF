@@ -1,0 +1,53 @@
+# Capital-gains tax rules for mutual funds, versioned. ESTIMATES ONLY: simplified, excluding
+# surcharge; review after every Union Budget. L5 analytics reads this file and never hard-codes
+# a rate. Every tax output carries is_estimate=True and this file's `version`.
+
+version: "FY25-26-v1"
+cess: 0.04
+slab_rate: 0.30                 # the user's marginal slab; edit to match yours
+
+equity:                         # equity-oriented funds (>=65% equity), incl. ELSS & equity index funds
+  lt_days: 365                  # held MORE than 12 months -> long term
+  regimes:                      # chosen by SALE date (or as_on for unrealised)
+    - {from: "2018-04-01", to: "2024-07-22", stcg: 0.15, ltcg: 0.10}
+    - {from: "2024-07-23", to: null, stcg: 0.20, ltcg: 0.125}
+  ltcg_exemption_by_fy: {"2023-24": 100000, "2024-25": 125000, "2025-26": 125000}
+  grandfather_date: "2018-01-31"  # purchases before this -> warning GRANDFATHERING_NOT_MODELLED
+  # Legacy summary of the current regime (read by the L0 config test; keep in step with the
+  # last regime above, which tests/test_l5_tax.py checks).
+  stcg_rate: 0.20
+  ltcg_rate: 0.125
+  ltcg_exemption: 125000
+  long_term_months: 12
+
+debt_specified:                 # bought on/after 2023-04-01 with <=35% equity: always slab, no LT
+  from_purchase: "2023-04-01"
+
+debt_old_and_other:             # debt bought before 2023-04-01, hybrids <65% equity, FoFs, gold, international
+  regimes:
+    - {from: "2018-04-01", to: "2024-07-22", lt_days: 1095, ltcg: 0.20, note: "indexation not modelled"}
+    - {from: "2024-07-23", to: null, lt_days: 730, ltcg: 0.125}
+  stcg: slab
+
+elss_lock_in_days: 1095
+
+tax_class_map:                  # SEBI category substring -> tax class; first match wins
+  - {match: "ELSS", class: equity, elss: true}
+  - {match: "Index Funds", class: equity_if_equity_index}
+  - {match: "Equity Scheme", class: equity}
+  - {match: "Arbitrage", class: equity}
+  - {match: "Aggressive Hybrid", class: equity}
+  - {match: "Balanced Advantage", class: equity}
+  - {match: "FoF", class: other}
+  - {match: "Gold", class: other}
+  - {match: "Debt Scheme", class: debt}
+  - {match: "Hybrid", class: other}
+
+# Legacy keys (L0 config test). The L5 rules above are authoritative.
+fiscal_year: "2025-26"
+debt:
+  rule_applies_from: 2023-04-01
+  taxed_at_slab: true
+  default_slab_rate: 0.30
+elss:
+  lock_in_years: 3

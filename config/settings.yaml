@@ -1,0 +1,128 @@
+# MF Analyzer — global settings.
+# Rates are annual fractions (0.07 = 7%).
+
+# Annual risk-free rate used in Sharpe / Sortino ratios (approx. 1-yr T-bill / G-sec yield).
+risk_free_rate: 0.07
+
+# Minimum acceptable annual return; funds below this are flagged as under-performing.
+hurdle_rate: 0.07
+
+# Stamp duty on mutual-fund purchases (0.005% of the invested amount).
+stamp_duty_rate: 0.00005
+
+# Stamp duty applies only to purchases on/after this date (YAML parses it as a date).
+stamp_duty_start: 2020-07-01
+
+# Trading days per year, used to annualise daily volatility and returns.
+trading_days_per_year: 252
+
+# SQLite cache for the AMFI scheme master and NAV history (relative to the project root).
+cache_db_path: data/cache.db
+
+# JSON file holding user overrides for data issues and scheme matches (L2/L3).
+overrides_path: data/overrides.json
+# User-entered current NAVs (L4): the only NAVs used for valuation. Never fetched from AMFI.
+current_navs_path: data/current_navs.json
+
+# Public NAV data sources.
+nav_sources:
+  # AMFI daily NAV file for all schemes (latest NAV + scheme master).
+  amfi: https://www.amfiindia.com/spages/NAVAll.txt
+  # mfapi.in historical NAVs; append the AMFI scheme code, e.g. .../mf/120716
+  mfapi: https://api.mfapi.in/mf/
+
+# L3 reference data: HTTP behaviour (one shared session, generic User-Agent).
+# backoff_seconds: first retry waits this long, then doubles (exponential backoff).
+http: {timeout: 30, retries: 3, max_workers: 4, backoff_seconds: 1.0}
+
+# Re-download the scheme master / NAV histories if the cache is older than this.
+nav_refresh_hours: 20
+
+# Scheme matching (L3).
+matching:
+  name_min_score: 60           # fuzzy floor for candidate retrieval
+  max_candidates: 15
+  nav_mape_accept: 0.01        # accept if mean abs % error of sheet NAVs vs AMFI NAVs < 1%
+  ambiguity_margin: 0.002      # best must beat 2nd-best by 0.2 pp, else NEEDS_CONFIRMATION
+  name_only_accept: 90         # when no NAV points exist
+  nav_window_days: 3           # a sheet NAV may be the allotment NAV up to 3 trading days away
+
+# L4 core model (units, FIFO lots, holdings, cash flows, time series). stamp_duty_rate and
+# stamp_duty_from must equal the top-level stamp_duty_rate / stamp_duty_start (tested).
+model:
+  stamp_duty_rate: 0.00005        # 0.005% on purchases
+  stamp_duty_from: "2020-07-01"   # purchases on/after this date carry stamp duty
+  unit_decimals: 3                # AMCs allot units to 3 decimals (ROUND_HALF_UP)
+  dust_fraction: 0.001            # remaining units < 0.1% of peak units -> closed (dust)
+  unit_recon_tol: 0.005           # derived vs sheet-implied units, 0.5%
+  nav_deviation_warn: 0.01        # sheet NAV vs AMFI NAV, 1% -> warning
+  nav_deviation_replace: 0.05     # > 5% -> treat the sheet NAV as a typo, use the AMFI NAV
+  over_redeem_tol: 0.005          # selling up to 0.5% more than held is rounding
+  txn_nav_policy: on_or_after     # NAV for a transaction on a holiday = next business day
+  valuation_nav_policy: on_or_before
+  stale_nav_business_days: 5      # a valuation NAV older than this is flagged STALE_NAV
+
+# L5 analytics. Every rate is a decimal (0.1234 = 12.34%). The top-level risk_free_rate /
+# trading_days_per_year above are the L0 defaults; analytics reads this block.
+analytics:
+  risk_free_rate: 0.065
+  trading_days: 252
+  risk_window_years: 3          # risk metrics on the last N years of NAV (or since first buy if shorter)
+  min_days_for_xirr: 30         # below this, XIRR is None (absolute return only)
+  short_xirr_days: 365          # below this, XIRR is shown but flagged "annualised_short"
+  rolling_windows_years: [1, 3]
+  period_returns: ["1M", "3M", "6M", "1Y", "3Y", "5Y"]
+  projection_scenarios: [0.08, 0.12, 0.15]
+  min_risk_points: 60           # fewer aligned daily returns -> risk metrics None
+  cost_leak_assumed_return: 0.12
+  cost_leak_years: 10
+flags:
+  underperform_pp: 0.02         # XIRR below benchmark XIRR by more than 2 pp
+  underperform_min_days: 365
+  redundancy_min_funds: 3       # >= 3 funds in one SEBI category
+  redundancy_corr: 0.95         # daily-return correlation over the common window
+  concentration_fund: 0.15
+  concentration_amc: 0.30
+  small_holding: 0.01
+  stale_data_days: 30           # the sheet's last date more than this many days before today
+sip:
+  match_window_days: 5
+  upcoming_days: 60
+  stopped_grace_days: 45        # a stopped SIP is expected until its last purchase + 45 days
+  amount_tolerance: 0.01        # an instalment matches the SIP amount within 1%
+# L6 AI. The app works fully with provider: disabled. The key is read only from the
+# ANTHROPIC_API_KEY environment variable or a .env file, never from this file.
+ai:
+  provider: disabled             # disabled | claude
+  claude_model: claude-sonnet-5-5
+  max_tokens: 1200
+  temperature: 0.0               # kept for the record; not sent (current models reject it)
+  timeout_s: 30
+  max_tool_rounds: 4
+  number_tolerance: 0.005        # a number in LLM text must match a fact within 0.5%
+  overrides_path: data/ai_overrides.json   # where apply_proposal records accepted proposals
+cluster:
+  min_funds: 4
+  max_clusters: 6
+  features: [xirr, volatility, max_drawdown, sharpe, beta]
+  random_seed: 42
+
+# Streamlit app (L7).
+app:
+  title: "MF Analyzer"
+  default_as_on: sheet            # sheet | latest
+  max_table_rows: 500
+  chart_height: 420
+  palette: placeholder            # app/components/palette.py (dataviz reference instance)
+  show_debug: false               # never shows raw sheet cells
+
+# L8 export. Files are written only under export.dir (git-ignored, local); nothing is uploaded.
+export:
+  dir: data/exports
+  max_rows_excel: 50000
+  pdf_page_size: A4
+  pdf_dpi: 150
+  include_charts_excel: true
+  include_charts_pdf: true
+  mask_folio_last: 4
+  keep_last_n: 50                # older files in data/exports are listed, never auto-deleted

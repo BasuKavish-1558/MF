@@ -1,0 +1,54 @@
+# Category -> benchmark index fund.
+# Benchmarks are tracked via a direct-growth index fund's NAV (a usable proxy for the index TRI).
+# scheme_code is null here; L3 resolves the AMFI code by fuzzy-matching `name` against the
+# AMFI scheme master. Set a code manually to pin a specific scheme.
+
+benchmarks:
+  large_cap:
+    name: UTI Nifty 50 Index Fund - Direct Plan - Growth
+    index: Nifty 50
+    scheme_code: null
+  flexi_cap:
+    name: UTI Nifty 50 Index Fund - Direct Plan - Growth
+    index: Nifty 50
+    scheme_code: null
+  focused:
+    name: UTI Nifty 50 Index Fund - Direct Plan - Growth
+    index: Nifty 50
+    scheme_code: null
+  value:
+    name: UTI Nifty 50 Index Fund - Direct Plan - Growth
+    index: Nifty 50
+    scheme_code: null
+  elss:
+    name: UTI Nifty 50 Index Fund - Direct Plan - Growth
+    index: Nifty 50
+    scheme_code: null
+  mid_cap:
+    name: Motilal Oswal Nifty Midcap 150 Index Fund - Direct Plan - Growth
+    index: Nifty Midcap 150
+    scheme_code: null
+  small_cap:
+    name: Motilal Oswal Nifty Smallcap 250 Index Fund - Direct Plan - Growth
+    index: Nifty Smallcap 250
+    scheme_code: null
+  large_and_mid:
+    # No Motilal Oswal LargeMidcap 250 index fund exists in AMFI's master (checked Dec 2026).
+    # Zerodha CASE has the longest history (since Nov 2023) of those named "LargeMidcap 250";
+    # Edelweiss NIFTY Large Midcap 250 (since Dec 2021) is older but spelled differently.
+    name: Zerodha CASE Nifty LargeMidcap 250 Index Fund - Direct Plan - Growth
+    index: Nifty LargeMidcap 250
+    scheme_code: null
+  thematic:
+    name: Motilal Oswal Nifty 500 Index Fund - Direct Plan - Growth
+    index: Nifty 500
+    scheme_code: null
+  sectoral:
+    name: Motilal Oswal Nifty 500 Index Fund - Direct Plan - Growth
+    index: Nifty 500
+    scheme_code: null
+  # Used for any category not listed above.
+  default:
+    name: Motilal Oswal Nifty 500 Index Fund - Direct Plan - Growth
+    index: Nifty 500
+    scheme_code: null

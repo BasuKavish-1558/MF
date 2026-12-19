@@ -319,9 +319,10 @@ def split_frame(bundle: Bundle, fview: pd.DataFrame, by: str) -> pd.DataFrame:
     return out.rename(columns={by: "group"})
 
 
-def hierarchy_frame(bundle: Bundle, fview: pd.DataFrame, path: list[str]) -> pd.DataFrame:
+def hierarchy_frame(bundle: Bundle, fview: pd.DataFrame, path: list[str],
+                    value: str = "current_value") -> pd.DataFrame:  # fmt: skip
     """L5 hierarchy with fund keys replaced by display names in ids, labels and parents."""
-    h = hierarchy(fview, path)
+    h = hierarchy(fview, path, value=value)
     if "fund" not in path or h.empty:
         return h
     names = bundle.names
@@ -336,6 +337,22 @@ def hierarchy_frame(bundle: Bundle, fview: pd.DataFrame, path: list[str]) -> pd.
 
 def dims_available(fview: pd.DataFrame) -> list[str]:
     return [d for d in SPLIT_DIMS if d == "fund" or DIMENSIONS[d] in fview]
+
+
+# Picker measure -> the holdings column ``hierarchy`` sizes by (weight = share of value).
+PICK_VALUE = {"current_value": "current_value", "invested": "invested_gross",
+              "total_gain": "total_gain", "weight": "current_value"}  # fmt: skip
+
+
+def fund_xirr_frame(bundle: Bundle, fview: pd.DataFrame) -> pd.DataFrame:
+    """DataFrame[fund, xirr]: the L5 XIRR of each filtered fund, by display name, highest
+    first (funds without a rate are left out)."""
+    if fview.empty or "xirr" not in fview:
+        return pd.DataFrame(columns=["fund", "xirr"])
+    x = pd.to_numeric(fview["xirr"], errors="coerce")
+    out = pd.DataFrame({"fund": fview["fund_key"].map(bundle.names).fillna("Fund"), "xirr": x})
+    return out.dropna(subset=["xirr"]).sort_values("xirr", ascending=False,
+                                                   kind="stable").reset_index(drop=True)  # fmt: skip
 
 
 # ----------------------------------------------------------------------------- fund detail

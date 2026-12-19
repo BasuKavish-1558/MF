@@ -2,6 +2,13 @@
 
 One entry per layer, in build order. Dates are when each layer was accepted (IST).
 
+## After L9 (2026-12-19)
+
+- Allocation page: a chart picker (group by, measure, chart type; "Draw chart") with a table
+  under the chart. New figure builders in `viz/distribution.py` (pie, donut, bar, treemap,
+  XIRR histogram with a median line) draw the existing L5 split / hierarchy numbers; no new
+  maths. Tests: `tests/test_l7_chart_picker.py`.
+
 ## L9 Release (2026-12-18; accepted 2026-12-19)
 
 - Full test pass from a clean install on Python 3.13 with exact pins (`requirements.txt`,

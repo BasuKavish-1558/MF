@@ -432,7 +432,14 @@ Pages and their facade calls:
 - `3_Fund_Detail`: ledger, FIFO lots, NAV with trade markers, `fund_vs_benchmark`, SIP health,
   exit load, ELSS, flags; folio shown only masked.
 - `4_Allocation`: `allocation.split` / `hierarchy` / `flow_links` (donut, grouped bar, sunburst,
-  treemap, sankey).
+  treemap, sankey). After L9: a chart picker (group by one of the 8 dimensions, measure
+  `current_value` / `invested` / `total_gain` / `weight`, chart pie / donut / bar / treemap /
+  histogram, "Draw chart") drawn by `viz/distribution.py` (re-exported by
+  `app/components/distribution.py`) from `data.split_frame`, `data.hierarchy_frame` (sized by
+  `data.PICK_VALUE[measure]`) and `data.fund_xirr_frame`; a table of the same rows under the
+  chart; pie / donut fold past 8 slices into "Other"; a negative measure gives "No data" with a
+  note on pie, donut and treemap. A select change redraws from the cached bundle (spy test in
+  `tests/test_l7_chart_picker.py`).
 - `5_Benchmark_and_Costs`: `benchmark_df`, portfolio replay vs Nifty 50, `cost_df` leak, agent vs
   plan crosstab; caption "Estimates from cached NAVs.".
 - `6_Tax_and_Exit_Load`: `tax_realised` (tab per FY), `tax_unrealised`, `harvest`, `exit_timeline`,

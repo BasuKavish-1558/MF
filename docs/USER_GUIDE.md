@@ -89,6 +89,11 @@ your own type, fund house, plan, account, mode or fund).
   the money invested (one colour for gains, another for losses, grey near zero).
 - **Flows (Sankey)**: how the value flows from one grouping to the next (for example fund
   house to category); band width is value.
+- **Chart picker**: pick a grouping, a measure (current value, invested, total gain or weight)
+  and a chart type (pie, donut, bar, treemap, or a histogram of the funds' XIRR with its
+  median), then press **Draw chart**. The same numbers show in a table under the chart. A pie
+  or treemap cannot show a negative total gain; the bar chart can. Changing a choice redraws
+  the chart at once without recalculating anything.
 
 ## Benchmark and Costs
 
